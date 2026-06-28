@@ -3,143 +3,155 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Advanced Calculator</title>
+<title>To-Do List App</title>
 
 <style>
 body{
 margin:0;
-height:100vh;
+font-family:Arial;
+background:#0f172a;
 display:flex;
 justify-content:center;
 align-items:center;
-background:#0f172a;
-font-family:Arial;
-}
-
-.calculator{
-background:#1e293b;
-padding:20px;
-border-radius:20px;
-width:320px;
-box-shadow:0 0 20px rgba(0,0,0,0.5);
-}
-
-.display{
-width:100%;
-height:60px;
-font-size:28px;
-text-align:right;
-padding:10px;
-border:none;
-border-radius:10px;
-margin-bottom:10px;
-background:#0b1220;
+height:100vh;
 color:white;
 }
 
-.buttons{
-display:grid;
-grid-template-columns:repeat(4,1fr);
+.container{
+width:350px;
+background:#1e293b;
+padding:20px;
+border-radius:15px;
+box-shadow:0 0 20px rgba(0,0,0,0.4);
+}
+
+h2{
+text-align:center;
+}
+
+.input-box{
+display:flex;
 gap:10px;
 }
 
-button{
-padding:20px;
-font-size:18px;
+input{
+flex:1;
+padding:10px;
 border:none;
-border-radius:10px;
+border-radius:8px;
+outline:none;
+}
+
+button{
+padding:10px;
+border:none;
+border-radius:8px;
 cursor:pointer;
-background:#334155;
-color:white;
-transition:0.2s;
-}
-
-button:hover{
-background:#475569;
-}
-
-.equal{
 background:#22c55e;
+color:white;
 }
 
-.clear{
+ul{
+list-style:none;
+padding:0;
+margin-top:20px;
+}
+
+li{
+background:#334155;
+padding:10px;
+margin-top:10px;
+border-radius:8px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+li.done{
+text-decoration:line-through;
+opacity:0.6;
+}
+
+.delete{
 background:#ef4444;
-}
-
-.operator{
-background:#3b82f6;
+padding:5px 10px;
+border:none;
+border-radius:6px;
+cursor:pointer;
 }
 </style>
 </head>
 
 <body>
 
-<div class="calculator">
-<input class="display" id="display" disabled>
+<div class="container">
+<h2>To-Do List</h2>
 
-<div class="buttons">
-
-<button class="clear" onclick="clearAll()">C</button>
-<button onclick="del()">⌫</button>
-<button class="operator" onclick="append('/')">/</button>
-<button class="operator" onclick="append('*')">*</button>
-
-<button onclick="append('7')">7</button>
-<button onclick="append('8')">8</button>
-<button onclick="append('9')">9</button>
-<button class="operator" onclick="append('-')">-</button>
-
-<button onclick="append('4')">4</button>
-<button onclick="append('5')">5</button>
-<button onclick="append('6')">6</button>
-<button class="operator" onclick="append('+')">+</button>
-
-<button onclick="append('1')">1</button>
-<button onclick="append('2')">2</button>
-<button onclick="append('3')">3</button>
-<button class="equal" onclick="calc()">=</button>
-
-<button onclick="append('0')">0</button>
-<button onclick="append('.')">.</button>
-
+<div class="input-box">
+<input id="taskInput" placeholder="Write task...">
+<button onclick="addTask()">Add</button>
 </div>
+
+<ul id="list"></ul>
 </div>
 
 <script>
-let display = document.getElementById("display");
+let list = document.getElementById("list");
 
-function append(val){
-display.value += val;
-}
-
-function clearAll(){
-display.value = "";
+function loadTasks(){
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+tasks.forEach(t => createTask(t.text, t.done));
 }
 
-function del(){
-display.value = display.value.slice(0,-1);
+function addTask(){
+let input = document.getElementById("taskInput");
+let text = input.value.trim();
+
+if(text === "") return;
+
+createTask(text, false);
+saveTasks();
+
+input.value = "";
 }
 
-function calc(){
-try{
-display.value = eval(display.value);
-}catch{
-display.value = "Error";
-}
+function createTask(text, done){
+let li = document.createElement("li");
+li.innerHTML = `
+<span onclick="toggleDone(this)">${text}</span>
+<button class="delete" onclick="deleteTask(this)">X</button>
+`;
+
+if(done){
+li.classList.add("done");
 }
 
-// Keyboard support
-document.addEventListener("keydown", function(e){
-if("0123456789+-*/.".includes(e.key)){
-append(e.key);
+list.appendChild(li);
+saveTasks();
 }
-else if(e.key === "Enter"){
-calc();
+
+function toggleDone(el){
+el.parentElement.classList.toggle("done");
+saveTasks();
 }
-else if(e.key === "Backspace"){
-del();
+
+function deleteTask(btn){
+btn.parentElement.remove();
+saveTasks();
 }
+
+function saveTasks(){
+let tasks = [];
+document.querySelectorAll("li").forEach(li => {
+tasks.push({
+text: li.querySelector("span").innerText,
+done: li.classList.contains("done")
 });
+});
+localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+loadTasks();
 </script>
 
 </body>
